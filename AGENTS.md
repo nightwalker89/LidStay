@@ -15,9 +15,9 @@
 ## Release & CI Verification Workflow
 
 - CI workflow: `.github/workflows/release.yml`
-  - `build-universal` (`macos-15`): builds Universal `.app` (`arm64` + `x86_64`), packages `.zip`, `.dmg`, and `SHA256SUMS.txt`, and verifies the `arm64` runtime via `./scripts/verify_runtime.sh`.
-  - `test-intel` (`macos-15-intel`): downloads the exact Universal `.zip`/`.dmg` artifacts, runs `./scripts/verify_runtime.sh --arch x86_64 --expect-universal --require-live-launch` natively on Intel, and also builds & verifies a native Intel binary from source.
-  - `release` (`macos-15`, `v*` tags only): publishes the GitHub Release via `gh release create` only after both `build-universal` and `test-intel` pass.
+  - `build-universal` (`macos-26`): builds Universal `.app` (`arm64` + `x86_64`), packages `.zip`, `.dmg`, and `SHA256SUMS.txt`, and verifies the `arm64` runtime via `./scripts/verify_runtime.sh`.
+  - `test-intel` (`macos-26-intel`): downloads the exact Universal `.zip`/`.dmg` artifacts, runs `./scripts/verify_runtime.sh --arch x86_64 --expect-universal --require-live-launch` natively on Intel, and also builds & verifies a native Intel binary from source.
+  - `release` (`macos-26`, `v*` tags only): publishes the GitHub Release via `gh release create` only after both `build-universal` and `test-intel` pass.
 - Local runtime verification (works on Apple Silicon for both native `arm64` and Rosetta `x86_64`):
   - `./scripts/verify_runtime.sh --arch arm64 --expect-universal /path/to/LidStay.app`
   - `./scripts/verify_runtime.sh --arch x86_64 --expect-universal /path/to/LidStay.app`

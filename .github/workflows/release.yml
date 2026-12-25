@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build-universal:
-    runs-on: macos-15
+    runs-on: macos-26
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
@@ -124,7 +124,7 @@ jobs:
   test-intel:
     name: Verify Intel (x86_64) Runtime
     needs: build-universal
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout
@@ -190,7 +190,7 @@ jobs:
       - build-universal
       - test-intel
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: write
 
