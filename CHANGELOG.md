@@ -2,6 +2,14 @@
 
 All notable changes to LidStay are documented in this file.
 
+## [1.1.3] - 2026-12-25
+
+### Fixed
+- Restored dragging the widget on macOS 27, where the system no longer moves the panel by its background. The widget now follows the cursor itself in both Desktop and Float modes.
+
+### Added
+- Runtime `--self-test` coverage verifying that the widget can be dragged and its new position is saved.
+
 ## [1.1.2] - 2026-11-26
 
 ### Added
