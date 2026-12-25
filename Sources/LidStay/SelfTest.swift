@@ -157,6 +157,7 @@ enum SelfTest {
 
         delegate.setWidgetVisible(false)
         delegate.setWidgetVisible(true)
+        try await checkWidgetDrag(panel: panel)
 
         // 3. Status bar & menu check
         guard let statusItem = delegate.statusItem else {
@@ -257,6 +258,66 @@ enum SelfTest {
         try assertCondition(powerManager.lastError == nil, "PowerManager error after polling cycle: \(powerManager.lastError ?? "")")
     }
 
+    /// Drags the widget by its background and expects the panel to follow the cursor and save its position.
+    private static func checkWidgetDrag(panel: FloatingWidgetPanel) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        guard let primaryScreen = NSScreen.screens.first else {
+            throw SelfTestFailure(message: "No screen available for the widget drag check")
+        }
+        let originalOrigin = panel.frame.origin
+        let originalCursor = NSEvent.mouseLocation
+        func warpCursor(to point: NSPoint) {
+            CGWarpMouseCursorPosition(CGPoint(x: point.x, y: primaryScreen.frame.maxY - point.y))
+        }
+        defer {
+            warpCursor(to: originalCursor)
+            panel.setFrameOrigin(originalOrigin)
+        }
+
+        let grab = NSPoint(x: panel.frame.minX + 150, y: panel.frame.minY + 6)
+        func send(_ type: NSEvent.EventType, at point: NSPoint) async throws {
+            warpCursor(to: point)
+            try await Task.sleep(for: .milliseconds(30))
+            guard let event = NSEvent.mouseEvent(
+                with: type,
+                location: panel.convertPoint(fromScreen: point),
+                modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: panel.windowNumber,
+                context: nil,
+                eventNumber: 0,
+                clickCount: 1,
+                pressure: type == .leftMouseUp ? 0 : 1
+            ) else {
+                throw SelfTestFailure(message: "Could not create mouse event for the widget drag check")
+            }
+            panel.sendEvent(event)
+        }
+
+        let end = NSPoint(x: grab.x - 60, y: grab.y + 40)
+        try await send(.leftMouseDown, at: grab)
+        for step in 1...6 {
+            let progress = CGFloat(step) / 6
+            try await send(.leftMouseDragged, at: NSPoint(
+                x: grab.x + (end.x - grab.x) * progress,
+                y: grab.y + (end.y - grab.y) * progress
+            ))
+        }
+        try await send(.leftMouseUp, at: end)
+        try await Task.sleep(for: .milliseconds(100))
+
+        let moved = NSPoint(x: panel.frame.minX - originalOrigin.x, y: panel.frame.minY - originalOrigin.y)
+        try assertCondition(
+            abs(moved.x + 60) <= 2 && abs(moved.y - 40) <= 2,
+            "Widget did not follow a (-60, 40) background drag, moved by \(moved)"
+        )
+        let savedOrigin = UserDefaults.standard.string(forKey: "lidstay.widgetOrigin")
+        try assertCondition(
+            savedOrigin == NSStringFromPoint(panel.frame.origin),
+            "Dragged widget position was not saved: \(savedOrigin ?? "nil")"
+        )
+    }
+
     private static func renderWidgetScenario(
         label: String,
         language: AppLanguage,
@@ -272,7 +333,8 @@ enum SelfTest {
         let view = WidgetView(
             powerManager: pm,
             onTogglePin: {},
-            onHideWidget: {}
+            onHideWidget: {},
+            onDragWidget: { _ in }
         )
         .environment(\.useStaticBackdropForRender, useStaticBackdrop)
 

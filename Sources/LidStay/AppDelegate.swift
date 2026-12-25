@@ -82,6 +82,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             },
             onHideWidget: { [weak self] in
                 self?.setWidgetVisible(false)
+            },
+            onDragWidget: { [weak panel] grabPoint in
+                panel?.move(grabbedAt: grabPoint)
             }
         )
 

@@ -49,15 +49,18 @@ struct WidgetView: View {
 
     let onTogglePin: () -> Void
     let onHideWidget: () -> Void
+    let onDragWidget: (_ grabPoint: CGPoint) -> Void
 
     init(
         powerManager: PowerManager,
         onTogglePin: @escaping () -> Void,
-        onHideWidget: @escaping () -> Void
+        onHideWidget: @escaping () -> Void,
+        onDragWidget: @escaping (_ grabPoint: CGPoint) -> Void
     ) {
         self.powerManager = powerManager
         self.onTogglePin = onTogglePin
         self.onHideWidget = onHideWidget
+        self.onDragWidget = onDragWidget
     }
 
     private var l10n: L10n {
@@ -91,6 +94,11 @@ struct WidgetView: View {
         .frame(width: WidgetLayout.width, height: WidgetLayout.height)
         .clipShape(RoundedRectangle(cornerRadius: WidgetLayout.cornerRadius, style: .continuous))
         .overlay(cardBorder)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 3, coordinateSpace: .global)
+                .onChanged { onDragWidget($0.startLocation) }
+        )
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.18)) {
                 isHoveringCard = hovering

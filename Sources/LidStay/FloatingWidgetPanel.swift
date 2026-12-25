@@ -23,7 +23,8 @@ final class FloatingWidgetPanel: NSPanel {
         self.isOpaque = false
         self.backgroundColor = .clear
         self.hasShadow = true
-        self.isMovableByWindowBackground = true
+        // System-driven background dragging does not move this panel on macOS 27; see move(grabbedAt:).
+        self.isMovableByWindowBackground = false
         self.hidesOnDeactivate = false
         self.animationBehavior = .utilityWindow
 
@@ -61,6 +62,15 @@ final class FloatingWidgetPanel: NSPanel {
             self.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         }
         self.invalidateShadow()
+    }
+
+    /// Moves the panel so that `grabPoint` (window coordinates, top-left origin) stays under the cursor.
+    func move(grabbedAt grabPoint: CGPoint) {
+        let mouse = NSEvent.mouseLocation
+        setFrameOrigin(NSPoint(
+            x: mouse.x - grabPoint.x,
+            y: mouse.y - (frame.height - grabPoint.y)
+        ))
     }
 
     func clampToVisibleScreen() {
